@@ -1,0 +1,12 @@
+method: pso
+dim: 3
+particles: 16
+iterations: 30
+seed: 123
+w: 0.72
+c1: 1.45
+c2: 1.45
+# Tính cost trên lưới 32^3 khi tối ưu để tăng tốc ~10x trên CPU (theo gợi ý layoutcv.pdf tr.41),
+# rồi áp dụng ma trận affine tối ưu lên lưới 64^3 gốc.
+eval_size: 32
+

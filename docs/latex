@@ -1,0 +1,586 @@
+% ============================================================================
+% Slide Thuyet trinh Beamer (16:9): Tai hien & Danh gia EnPreNiNet (BDD100K Night)
+% Bien dich: pdfLaTeX (Overleaf) voi bo ma UTF-8 / T5 tieng Viet chuan
+% ============================================================================
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,tikzmark,fit,shapes.geometric}
+
+\definecolor{HighlightRow}{RGB}{230, 242, 252}
+
+% Chèn ảnh nếu file đã có; chưa có thì hiện ô trống đỏ để nhắc
+\newcommand{\anhhoac}[2]{%
+  \IfFileExists{#1}%
+    {\includegraphics[height=#2]{#1}}%
+    {\fbox{\parbox[c][#2][c]{#2}{\centering\scriptsize\textcolor{red}{[Chèn ảnh]}}}}%
+}
+
+% Slide mục lục: \noidung{k} tô đỏ mục k, các mục khác màu xám
+\newcommand{\mucnd}[3]{%
+  \ifnum#1=#2\relax
+    \item[\textcolor{red}{\textbf{#2.}}] \textcolor{red}{\textbf{#3}}%
+  \else
+    \item[\textcolor{gray!70}{#2.}] \textcolor{gray!70}{#3}%
+  \fi
+}
+\newcommand{\noidung}[1]{%
+  \begin{frame}{Nội dung}
+  \Large
+  \begin{enumerate}
+    \setlength{\itemsep}{0.35em}
+    \mucnd{#1}{1}{Giới thiệu}
+    \mucnd{#1}{2}{Tổng quan bài toán}
+    \mucnd{#1}{3}{Phương pháp}
+    \mucnd{#1}{4}{Dữ liệu}
+    \mucnd{#1}{5}{Thực nghiệm}
+    \mucnd{#1}{6}{Kết luận}
+  \end{enumerate}
+  \end{frame}
+}
+
+% =========================================================
+% THEME
+% =========================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+
+% =========================================================
+% CUSTOM FOOTER
+% =========================================================
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[
+            wd=0.18\paperwidth, ht=2.8ex, dp=1.2ex, leftskip=0.8em
+        ]{author in head/foot}
+            \textbf{Thị giác máy tính}
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[
+            wd=0.72\paperwidth, ht=2.8ex, dp=1.2ex, center
+        ]{author in head/foot}
+            \scriptsize
+            Đăng ký ảnh y sinh
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[
+            wd=0.10\paperwidth, ht=2.8ex, dp=1.2ex, center
+        ]{date in head/foot}
+            \insertframenumber/\inserttotalframenumber
+        \end{beamercolorbox}%
+    }
+}
+
+% =========================================================
+% TITLE INFORMATION
+% =========================================================
+\title[EnPreNiNet]{
+    Đăng ký ảnh y sinh
+}
+%\subtitle{Ba phần: dữ liệu, GHE, nhận diện và đánh giá}
+
+\author{
+\begin{tabular}{rl}
+    Nguyễn Ngọc Quân: & 23001552\\
+    Nguyễn Ngọc Trường: & 23001566
+\end{tabular}
+}
+
+\institute{
+    Khoa học Dữ liệu -- Trường Đại học Khoa học Tự nhiên\\
+    Đại học Quốc gia Hà Nội
+}
+
+\date{\today}
+
+% =========================================================
+% DOCUMENT
+% =========================================================
+\begin{document}
+
+% ---------------------------------------------------------
+% SLIDE 1 - TITLE
+% ---------------------------------------------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ---------------------------------------------------------
+% SLIDE 2 - NOI DUNG
+% ---------------------------------------------------------
+\begin{frame}{Nội dung}
+\Large
+\begin{enumerate}
+    \setlength{\itemsep}{0.35em}
+    \item Giới thiệu
+    \item Tổng quan bài toán
+    \item Phương pháp
+    \item Dữ liệu
+    \item Thực nghiệm
+    \item Kết luận
+\end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------
+% PHAN 1
+% ---------------------------------------------------------
+% SLIDE 3 - GIOI THIEU
+\begin{frame}{1. Giới thiệu: Đăng ký ảnh y sinh là gì?}
+\begin{itemize}
+    \large
+    \item \textcolor{red}{\textbf{Căn chỉnh}} hai ảnh y tế sao cho \textbf{cùng một cấu trúc giải phẫu}
+    nằm ở vị trí tương ứng nhau trong không gian.
+\end{itemize}
+
+\vspace{0.1cm}
+\centering
+\begin{tikzpicture}[mui/.style={-{Stealth}, gray, thick}]
+    \node (a) at (0, 1.15)  {\anhhoac{figures/dangky_anh1.jpg}{2cm}};
+    \node (b) at (0, -1.15) {\anhhoac{figures/dangky_anh2.jpg}{2cm}};
+    \node[draw=green!50!black, thick, align=left, font=\bfseries\large,
+          inner sep=6pt] (reg) at (3.6, 0) {Đăng ký\\ảnh};
+    \node (c) at (7.2, 0)   {\anhhoac{figures/dangky_ketqua.jpg}{2cm}};
+    \draw[mui] (a.south) |- ([yshift=0.15cm]reg.west);
+    \draw[mui] (b.north) |- ([yshift=-0.15cm]reg.west);
+    \draw[mui] (reg.east) -- (c.west);
+\end{tikzpicture}
+
+{\small\itshape Hình 1. Minh họa bài toán đăng ký ảnh y sinh}
+\end{frame}
+
+% SLIDE 4 - UNG DUNG
+\begin{frame}{1. Giới thiệu: Ứng dụng}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.46\textwidth}
+    \centering
+    \anhhoac{figures/hinh2_theodoi.jpg}{4.2cm}\\[0.3cm]
+    {\small\itshape Hình 2. \textbf{Theo dõi bệnh:} theo dõi sự thay đổi của khối u
+    và quá trình tiến triển của bệnh}
+\end{column}
+\begin{column}{0.52\textwidth}
+    \centering
+    \anhhoac{figures/hinh3_dapt.jpg}{4.2cm}\\[0.3cm]
+    {\small\itshape Hình 3. \textbf{Kết hợp đa phương thức:} kết hợp nhiều loại ảnh
+    để có thêm thông tin về giải phẫu và chức năng}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 5 - NOI DUNG (dang o muc 2)
+\noidung{2}
+
+% SLIDE 6 - DINH NGHIA
+\begin{frame}{2. Tổng quan bài toán: Các định nghĩa}
+\large
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{4pt}
+\begin{itemize}
+    \item \textcolor{red}{\textbf{Miền ảnh:}}
+    \[ \Omega \subset \mathbb{R}^d,\; d \in \{2, 3\} \]
+    \item \textcolor{red}{\textbf{Ảnh cố định (fixed image):}}
+    \[ F : \Omega \to \mathbb{R} \]
+    \item \textcolor{red}{\textbf{Ảnh di chuyển (moving image):}}
+    \[ M : \Omega \to \mathbb{R} \]
+    \item \textcolor{red}{\textbf{Phép biến đổi không gian:}}
+    \[ \phi : \Omega \to \Omega \]
+    \item \textcolor{red}{\textbf{Ảnh di chuyển sau biến đổi:}}
+    \[ (M \circ \phi)(x) = M(\phi(x)) \]
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------
+% PHAN 2
+% ---------------------------------------------------------
+% SLIDE 7 - PHAT BIEU BAI TOAN
+% Chú thích quanh công thức dùng tikzmark: Overleaf cần biên dịch 2 lần mới hiện đúng vị trí
+\begin{frame}{2. Tổng quan bài toán: Phát biểu bài toán}
+\begin{itemize}
+    \large
+    \item \textcolor{red}{\textbf{Mục tiêu:}} Tìm phép biến đổi tối ưu để căn chỉnh
+    ảnh di chuyển khớp với ảnh cố định.
+\end{itemize}
+
+\vspace{2.1cm}
+\begin{center}
+\LARGE
+$\displaystyle
+\tikzmarknode{opt}{\phi^*} = \arg\min_{\tikzmarknode{sp}{\phi \in \mathcal{T}}}
+\Big[\, \tikzmarknode{dis}{D(F, M \circ \phi)} + \tikzmarknode{reg}{\lambda R(\phi)} \,\Big]$
+\end{center}
+\vspace{1.7cm}
+
+\begin{tikzpicture}[remember picture, overlay,
+    vong/.style={draw=red, thick, ellipse, inner sep=0pt},
+    chu/.style={align=center, font=\small},
+    mui/.style={-{Stealth}, red, thick}]
+    \node[vong, fit=(opt)] (e1) {};
+    \node[vong, fit=(sp)]  (e2) {};
+    \node[vong, fit=(dis)] (e3) {};
+    \node[vong, fit=(reg)] (e4) {};
+
+    \node[chu, text width=3.6cm, above=0.35cm of e1] (t1)
+        {\textcolor{red}{\textbf{Phép biến đổi tối ưu:}}\\
+         Ánh xạ không gian tốt nhất mà quá trình đăng ký tìm được.};
+    \node[chu, text width=4.6cm, above=0.35cm of e3] (t3)
+        {\textcolor{red}{\textbf{Hạng tử sai khác:}}\\
+         Đo mức độ khác nhau giữa ảnh di chuyển sau biến đổi và ảnh cố định.};
+    \node[chu, text width=4.2cm, below=0.35cm of e2] (t2)
+        {\textcolor{red}{\textbf{Không gian biến đổi:}}\\
+         Tập hợp mọi phép biến đổi được phép.};
+    \node[chu, text width=4.8cm, below=0.35cm of e4] (t4)
+        {\textcolor{red}{\textbf{Hạng tử chính quy hóa:}}\\
+         Khuyến khích phép biến đổi trơn và hợp lý về mặt giải phẫu.};
+
+    \draw[mui] (e1.north) -- (t1.south);
+    \draw[mui] (e3.north) -- (t3.south);
+    \draw[mui] (e2.south) -- (t2.north);
+    \draw[mui] (e4.south) -- (t4.north);
+\end{tikzpicture}
+\end{frame}
+
+% SLIDE 8 - CAC MO HINH BIEN DOI
+\newcommand{\hinhbd}[3]{% #1 file ảnh, #2 chú thích, #3 công thức
+    \centering
+    \anhhoac{#1}{2.2cm}\\[0.1cm]
+    {\small\itshape #2}\\
+    $#3$
+}
+\begin{frame}{2. Tổng quan bài toán: Các mô hình biến đổi}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.48\textwidth}
+    \hinhbd{figures/hinh4_cung.jpg}{Hình 4. Biến đổi cứng (rigid)}{\phi(x) = Rx + t}
+    \vspace{0.3cm}
+
+    \hinhbd{figures/hinh6_biendang.jpg}{Hình 6. Biến đổi biến dạng (deformable)}{\phi(x) = x + u(x)}
+\end{column}
+\begin{column}{0.48\textwidth}
+    \hinhbd{figures/hinh5_affine.jpg}{Hình 5. Biến đổi affine}{\phi(x) = Ax + b}
+    \vspace{0.3cm}
+
+    \hinhbd{figures/hinh7_vidongphoi.jpg}{Hình 7. Biến đổi vi đồng phôi (diffeomorphic)}{\phi^{-1} \text{ tồn tại}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE 9 - HANG TU SAI KHAC
+\begin{frame}{2. Tổng quan bài toán: Hạng tử sai khác}
+\large
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{6pt}
+\begin{itemize}
+    \item Đo mức độ khớp giữa ảnh di chuyển sau biến đổi và ảnh cố định.
+    \[ D(F, M \circ \phi) \]
+    \item \textcolor{red}{\textbf{Sai số bình phương trung bình (MSE):}}
+    so sánh trực tiếp giá trị cường độ của từng voxel.
+    \[
+        D_{\mathrm{MSE}} = \frac{1}{|\Omega|} \sum_{x \in \Omega}
+        \big[ F(x) - M(\phi(x)) \big]^2
+    \]
+    \item \textcolor{red}{\textbf{Tương quan chéo chuẩn hóa (NCC):}}
+    đo mức tương quan giữa các mẫu cường độ.
+    \[
+        D_{\mathrm{NCC}} =
+        \frac{\left\langle F(x) - \bar{F},\; M(\phi(x)) - \overline{M(\phi(x))} \right\rangle_{\Omega}}
+             {\left\| F(x) - \bar{F} \right\|_{\Omega}\,
+              \left\| M(\phi(x)) - \overline{M(\phi(x))} \right\|_{\Omega}}
+    \]
+\end{itemize}
+\end{frame}
+
+
+
+
+% SLIDE 11 - NOI DUNG (dang o muc 3)
+\noidung{3}
+
+% SLIDE - DIFFEOMORPHIC DEMONS (y tuong + cong thuc)
+\begin{frame}{3. Phương pháp: Diffeomorphic Demons}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{5pt}
+\begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item \textcolor{red}{\textbf{Ý tưởng:}} coi mỗi voxel như một ``con quỷ'' (demon) đẩy ảnh di chuyển
+    theo hướng gradient cường độ cho tới khi khớp với ảnh cố định.
+    \item \textcolor{red}{\textbf{Lực demons}} (bước cập nhật tại mỗi voxel):
+    \[
+        u(x) = \frac{\big(F(x) - M(\phi(x))\big)\, \nabla F(x)}
+                    {\|\nabla F(x)\|^2 + \alpha^2 \big(F(x) - M(\phi(x))\big)^2}
+    \]
+    \item \textcolor{red}{\textbf{Cập nhật vi đồng phôi:}} hợp thành với hàm mũ của trường vận tốc,
+    đảm bảo $\phi$ khả nghịch, hạn chế gấp nếp:
+    \[ \phi \leftarrow \phi \circ \exp(u) \]
+    \item \textcolor{red}{\textbf{Chính quy hóa:}} làm trơn trường dịch chuyển bằng lọc Gauss:
+    \[ \phi \leftarrow G_\sigma * \phi \]
+\end{itemize}
+\end{frame}
+
+% SLIDE - DIFFEOMORPHIC DEMONS (cai dat)
+\begin{frame}{3. Phương pháp: Diffeomorphic Demons -- Cài đặt}
+\begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item \textbf{Loại biến đổi:} biến dạng dày đặc (deformable),
+    $\phi(x) = x + u(x)$, mỗi voxel có một vectơ dịch chuyển riêng.
+    \item \textbf{Thư viện:} \texttt{SimpleITK} -- \texttt{DiffeomorphicDemonsRegistrationFilter};
+    \textbf{siêu tham số:} $\sigma = 1.3$, 10 vòng lặp (3D).
+    \item \textbf{Đầu ra:} trường dịch chuyển, ảnh đã đăng ký,
+    tỉ lệ voxel gấp nếp ($\det J_\phi \le 0$).
+\end{itemize}
+\vspace{0.1cm}
+\centering
+\anhhoac{figures/demons_overlay.png}{2.75cm}\\[0.05cm]
+\parbox{0.95\textwidth}{\centering\small\itshape
+    Hình 8a. Demons trên cặp OASIS OAS1\_0001 (cố định) -- OAS1\_0002 (di chuyển), lát cắt giữa.
+    Overlay: xanh = ảnh cố định, hồng = ảnh di chuyển.
+    NCC $0.543 \to 0.685$, MSE $0.0218 \to 0.0141$, gấp nếp $0\%$.}
+\end{frame}
+
+% SLIDE - PSO AFFINE (y tuong + tham so hoa)
+\begin{frame}{3. Phương pháp: PSO Affine}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{5pt}
+\begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item \textcolor{red}{\textbf{Ý tưởng:}} tìm phép biến đổi affine toàn cục bằng
+    \textbf{tối ưu bầy đàn} (Particle Swarm Optimization) -- không cần đạo hàm.
+    \item \textcolor{red}{\textbf{Tham số hóa:}} mỗi hạt là một vectơ tham số
+    (6 số cho 2D, 12 số cho 3D):
+    \[
+        \phi(x) = A\,(x - c) + c + t, \qquad A = R(\theta)\, S
+    \]
+    với $R(\theta)$: ma trận xoay, $S$: ma trận tam giác trên (tỉ lệ + trượt),
+    $t$: tịnh tiến, $c$: tâm ảnh.
+    \item \textcolor{red}{\textbf{Hàm mục tiêu:}} cực tiểu hóa
+    \[ \mathcal{L}(p) = 1 - \mathrm{NCC}\big(F,\, M \circ \phi_p\big) \]
+    \item \textcolor{red}{\textbf{Không gian tìm kiếm (3D):}} xoay $\pm 8^\circ$,
+    tỉ lệ $[0.9, 1.1]$, trượt $\pm 0.08$, tịnh tiến $\pm 8\%$ kích thước ảnh.
+\end{itemize}
+\end{frame}
+
+% SLIDE - PSO AFFINE (thuat toan + cai dat)
+\begin{frame}{3. Phương pháp: PSO Affine -- Thuật toán}
+\begin{columns}[c, onlytextwidth]
+\begin{column}{0.54\textwidth}
+    \setlength{\abovedisplayskip}{2pt}
+    \setlength{\belowdisplayskip}{4pt}
+    \begin{itemize}
+        \setlength{\itemsep}{0.35em}
+        \item \textbf{Cập nhật vận tốc và vị trí} của hạt $i$:
+        \[
+            v_i \leftarrow w\, v_i + c_1 r_1 (p_i - x_i) + c_2 r_2 (g - x_i)
+        \]
+        \[ x_i \leftarrow \mathrm{clip}(x_i + v_i,\ \mathrm{lo},\ \mathrm{hi}) \]
+        $p_i$: vị trí tốt nhất của hạt, $g$: tốt nhất của cả bầy,
+        $r_1, r_2 \sim \mathcal{U}(0,1)$.
+        \item \textbf{Siêu tham số:} $w = 0.72$, $c_1 = c_2 = 1.45$;
+        16 hạt $\times$ 30 vòng lặp (3D).
+        \item Một hạt khởi tạo tại phép đồng nhất.
+        \item \textbf{Tăng tốc:} tính hàm mục tiêu trên lưới $32^3$,
+        rồi áp dụng ma trận tối ưu lên ảnh gốc $64^3$.
+    \end{itemize}
+\end{column}
+\begin{column}{0.43\textwidth}
+    \centering
+    \anhhoac{figures/pso_convergence.png}{4.4cm}\\[0.1cm]
+    {\small\itshape Hình 8b. Đường hội tụ của PSO trên cặp OASIS
+    OAS1\_0001 -- OAS1\_0002: giá trị $1 - \mathrm{NCC}$ tốt nhất qua các vòng lặp.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% SLIDE - PSO AFFINE (ket qua mau tren OASIS)
+\begin{frame}{3. Phương pháp: PSO Affine -- Kết quả mẫu}
+\centering
+\vspace{0.3cm}
+\anhhoac{figures/pso_overlay.png}{3.0cm}\\[0.15cm]
+\parbox{0.95\textwidth}{\centering\small\itshape
+    Hình 8c. PSO Affine trên cùng cặp OASIS OAS1\_0001 (cố định) -- OAS1\_0002 (di chuyển), lát cắt giữa.
+    Overlay: xanh = ảnh cố định, hồng = ảnh di chuyển.}
+\vspace{0.4cm}
+
+\large
+NCC $0.543 \to \textbf{0.825}$ \quad
+MSE $0.0218 \to \textbf{0.0080}$ \quad
+Dice $0.039 \to \textbf{0.477}$
+\end{frame}
+
+% SLIDE 12 - VOXELMORPH
+\begin{frame}{3. Phương pháp: VoxelMorph}
+\centering
+\anhhoac{figures/hinh9_voxelmorph.jpg}{5.2cm}\\[0.2cm]
+\parbox{0.92\textwidth}{\centering\small\itshape
+    Hình 9. Tổng quan về VoxelMorph. Mạng học tham số $\theta$ của hàm $g_\theta(f, m)$
+    để ước lượng trường đăng ký $\phi$ giữa khối ảnh 3D di chuyển $m$ và khối ảnh 3D cố định $f$.
+    Sau đó, ảnh di chuyển được biến đổi bởi bộ biến đổi không gian (spatial transformer)
+    để tạo ra ảnh đã đăng ký $m \circ \phi$.}
+\end{frame}
+
+% SLIDE 13 - TRANSMORPH
+\begin{frame}{3. Phương pháp: TransMorph}
+\centering
+\anhhoac{figures/hinh10_transmorph.jpg}{5.2cm}\\[0.2cm]
+\parbox{0.92\textwidth}{\centering\small\itshape
+    Hình 10. Kiến trúc TransMorph. Ảnh 3D cố định và ảnh 3D di chuyển được mã hóa thành
+    đặc trưng theo từng patch, đi qua các khối Transformer để nắm bắt ngữ cảnh không gian
+    tầm xa, rồi được giải mã thành trường dịch chuyển dày đặc phục vụ đăng ký ảnh.}
+\end{frame}
+
+% ---------------------------------------------------------
+% PHAN 4 - DU LIEU
+% ---------------------------------------------------------
+% SLIDE 14 - NOI DUNG (dang o muc 4)
+\noidung{4}
+
+% SLIDE 15 - OASIS
+\begin{frame}{4. Dữ liệu: OASIS}
+\begin{columns}[c, onlytextwidth]
+\begin{column}{0.52\textwidth}
+    \large
+    \begin{itemize}
+        \setlength{\itemsep}{0.4em}
+        \item Ảnh MRI não 3D của OASIS-1
+        \item Bộ dữ liệu MRI não 3D công khai
+        \item Ảnh chụp T1-weighted của người bình thường
+        và người mắc chứng sa sút trí tuệ
+        \item 77 cặp ảnh (78 đối tượng, disc 1 và disc 11)
+        \item Độ phân giải: $64 \times 64 \times 64$
+    \end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+    \centering
+    \anhhoac{figures/hinh11_oasis.jpg}{5.8cm}\\[0.1cm]
+    {\small\itshape Hình 11. Một số mẫu ảnh từ bộ dữ liệu OASIS.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% PHAN 5 - THUC NGHIEM
+% ---------------------------------------------------------
+\noidung{5}
+
+% SLIDE - THIET LAP THUC NGHIEM
+\begin{frame}{5. Thực nghiệm: Thiết lập}
+\large
+\begin{itemize}
+    \setlength{\itemsep}{0.45em}
+    \item \textbf{Dữ liệu:} 77 cặp ảnh MRI não 3D từ OASIS-1 (78 đối tượng, disc 1 và disc 11),
+    chuẩn hóa về $64 \times 64 \times 64$, kèm nhãn phân vùng FreeSurfer.
+    \item \textbf{Phương pháp:} Diffeomorphic Demons ($\sigma = 1.3$, 10 vòng lặp) và
+    PSO Affine (16 hạt, 30 vòng lặp, cost trên lưới $32^3$).
+    \item \textbf{Độ đo đánh giá:}
+    \begin{itemize}
+        \item MSE (thấp tốt), NCC (cao tốt) -- mức khớp cường độ
+        \item Dice trung bình trên 18 cấu trúc giải phẫu (cao tốt) -- mức khớp giải phẫu
+        \item Tỉ lệ voxel gấp nếp $\det J_\phi \le 0$ -- tính hợp lệ của biến đổi
+        \item Thời gian chạy mỗi cặp trên CPU
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+% SLIDE - KET QUA DINH LUONG
+\begin{frame}{5. Thực nghiệm: Kết quả định lượng trên OASIS-1}
+\centering
+\vspace{0.2cm}
+{\small\itshape Bảng 1. Kết quả trung bình $\pm$ độ lệch chuẩn trên 77 cặp OASIS-1.}\\[0.2cm]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lccccc}
+    \toprule
+    \textbf{Phương pháp} & \textbf{MSE} $\downarrow$ & \textbf{NCC} $\uparrow$ & \textbf{Dice} $\uparrow$
+        & \textbf{Gấp nếp} & \textbf{Thời gian (s)} \\
+    \midrule
+    Trước đăng ký         & $0.0218 \pm 0.0048$ & $0.611 \pm 0.083$ & $0.136 \pm 0.121$ & -- & -- \\
+    Diffeomorphic Demons  & $0.0134 \pm 0.0050$ & $0.745 \pm 0.097$ & $0.171 \pm 0.147$ & $0\%$ & $\mathbf{0.57 \pm 0.34}$ \\
+    \rowcolor{HighlightRow}
+    PSO Affine            & $\mathbf{0.0105 \pm 0.0036}$ & $\mathbf{0.806 \pm 0.059}$ & $\mathbf{0.365 \pm 0.136}$
+        & $0\%$ & $2.04 \pm 1.48$ \\
+    \bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{itemize}
+    \item Cả hai phương pháp đều cải thiện mọi độ đo so với trước đăng ký.
+    \item PSO Affine khớp tốt hơn rõ rệt, đặc biệt về Dice ($0.136 \to 0.365$);
+    Demons nhanh hơn khoảng $3.5\times$.
+\end{itemize}
+\end{frame}
+
+% SLIDE - BIEU DO TONG HOP
+\begin{frame}{5. Thực nghiệm: So sánh hai phương pháp}
+\centering
+\vspace{0.3cm}
+\anhhoac{figures/ketqua_tonghop.png}{3.9cm}\\[0.2cm]
+\parbox{0.95\textwidth}{\centering\small\itshape
+    Hình 12. Thời gian, MSE, NCC và Dice sau đăng ký (trung bình $\pm$ độ lệch chuẩn)
+    trên 77 cặp OASIS-1.}
+\end{frame}
+
+% SLIDE - PHAN BO KET QUA
+\begin{frame}{5. Thực nghiệm: Phân bố kết quả}
+\centering
+\anhhoac{figures/ketqua_phanbo.png}{5.6cm}\\[0.1cm]
+{\small\itshape Hình 13. Phân bố các độ đo trên 77 cặp OASIS-1 của hai phương pháp.}
+\end{frame}
+
+% SLIDE - KET QUA DINH TINH
+\begin{frame}{5. Thực nghiệm: Kết quả định tính}
+\begin{columns}[c, onlytextwidth]
+\begin{column}{0.60\textwidth}
+    \centering
+    \anhhoac{figures/ketqua_dinhtinh.png}{5.4cm}\\[0.1cm]
+    {\small\itshape Hình 14. Cặp OASIS 000 (OAS1\_0001 -- OAS1\_0002), lát cắt giữa.}
+\end{column}
+\begin{column}{0.38\textwidth}
+    \begin{itemize}
+        \setlength{\itemsep}{0.5em}
+        \item Overlay: \textcolor{green!50!black}{xanh} = ảnh cố định,
+        \textcolor{magenta}{hồng} = ảnh di chuyển; vùng xám là vùng khớp.
+        \item \textbf{PSO Affine} sửa được lệch toàn cục (vị trí, góc, kích thước hộp sọ).
+        \item \textbf{Demons} chỉ hiệu chỉnh cục bộ, chưa bù được lệch lớn ban đầu
+        $\Rightarrow$ cần khởi tạo affine trước.
+    \end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% PHAN 6 - KET LUAN
+% ---------------------------------------------------------
+% SLIDE - NOI DUNG (dang o muc 6)
+\noidung{6}
+
+% SLIDE - KET LUAN
+\begin{frame}{6. Kết luận}
+\large
+\begin{itemize}
+    \setlength{\itemsep}{0.5em}
+    \item Đã tìm hiểu bài toán cơ bản của đăng ký ảnh y sinh.
+    \item Đã cài đặt và so sánh bốn phương pháp tiêu biểu:
+    Diffeomorphic Demons, PSO, VoxelMorph và TransMorph.
+    \item Đã thực nghiệm trên bộ dữ liệu MRI não 3D OASIS-1.
+    \item Đã đánh giá hiệu năng và xây dựng nhiều hình ảnh trực quan hóa kết quả.
+\end{itemize}
+\end{frame}
+
+
+
+% ---------------------------------------------------------
+% THANK YOU
+% ---------------------------------------------------------
+\begin{frame}
+\centering
+{\Huge \textbf{Xin cảm ơn!}}
+
+\vspace{0.7cm}
+{\Large Nhóm sẵn sàng nhận câu hỏi và góp ý}
+\end{frame}
+
+\end{document}

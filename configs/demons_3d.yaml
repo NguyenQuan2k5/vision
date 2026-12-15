@@ -1,0 +1,5 @@
+method: demons
+dim: 3
+iterations: 10
+sigma: 1.3
+

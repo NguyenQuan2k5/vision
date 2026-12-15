@@ -1,0 +1,10 @@
+method: pso
+dim: 2
+particles: 24
+iterations: 40
+seed: 7
+w: 0.72
+c1: 1.45
+c2: 1.45
+eval_size: null
+

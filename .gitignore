@@ -1,0 +1,16 @@
+# Environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Generated datasets (keep raw docs & configs, ignore large derived images)
+data/synthetic_2d/
+data/processed/
+data/oasis_cs_freesurfer_disc1/
+data/oasis_cs_freesurfer_disc11/
+
+# Experiment outputs
+outputs/
+
